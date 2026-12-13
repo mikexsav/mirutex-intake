@@ -25,6 +25,19 @@ C++-модуль сохраняет строки и координаты чер�
 
 ## Проверка
 
+На macOS прошли 264 автоматические проверки. В основной набор входят 245 тестов, включая параметризованные случаи. Ещё 19 проверок запускает приёмочный скрипт. Повторные замеры скорости считаются отдельно. В JUnit XML от pytest 9.2.0 можно увидеть 250 записей. Пять из них — вложенные случаи одного теста, которые мы не прибавляем к 245.
+
+Для воспроизведения после сборки запустите из корня проекта
+
+```sh
+app/.venv/bin/python -m pip install pytest==9.2.0
+PYTHONPATH=app:modules/word_parser:modules/parser_reconciliation app/.venv/bin/python -m pytest -q \
+  app/qa modules/word_parser/tests modules/parser_reconciliation/test_reconcile.py tests/component_checks \
+  --junitxml=build/modules.xml
+```
+
+В [матрице документов](app/qa/test_documents_matrix.py) четыре PDF попарно проверены со всеми четырьмя вариантами выбора детали в исходном ТЗ. Программа остановила 12 подмен и передала четыре правильные пары на рассмотрение технологу. В [проверках выписок](app/qa/test_evidence_matrix.py) программно меняются значения полей из каждого источника. Это локальные тесты алгоритма сверки. Они не измеряют точность модели на новых чертежах.
+
 ```sh
 app/.venv/bin/python tests/acceptance/run_tests.py \
   --junit build/acceptance.xml -- app/.venv/bin/python app/document_review.py

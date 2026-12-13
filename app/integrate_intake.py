@@ -25,7 +25,24 @@ def unique_keys(pairs):
 
 
 def decode_json(content):
-    return json.loads(content.removeprefix("\ufeff"), object_pairs_hook=unique_keys)
+    def invalid_number(token):
+        raise ValueError(f"Недопустимое число JSON: {token}")
+    try:
+        result = json.loads(content.removeprefix("\ufeff"), object_pairs_hook=unique_keys,
+                            parse_constant=invalid_number)
+    except RecursionError as error:
+        raise ValueError("Слишком глубокая вложенность JSON.") from error
+
+    # Enforce the same nesting limit under pytest, Gunicorn and the CLI.
+    pending = [(result, 0)]
+    while pending:
+        item, depth = pending.pop()
+        if isinstance(item, (list, dict)):
+            if depth >= 64:
+                raise ValueError("Слишком глубокая вложенность JSON.")
+            children = item.values() if isinstance(item, dict) else item
+            pending.extend((child, depth + 1) for child in children)
+    return result
 
 
 def parse_cowork_export(content):

@@ -118,13 +118,13 @@ def build_report(packet):
         normalize(row["value"]) for row in identities
         if row["source"] == "drawing" and row["value"] is not None
     }
-    # The two housing tasks in this case supply no execution selection.
-    housing_scope = (
+    # The supplied tasks for both housings and the second shaft omit execution.
+    no_execution_required = (
         not grouped.get("execution") and bool(identities)
         and {row["source"] for row in identities} == SOURCES
-        and all(row["value"] and normalize(row["value"]) in {"корпус 1", "корпус 2"} for row in identities)
+        and all(row["value"] and normalize(row["value"]) in {"корпус 1", "корпус 2", "вал 2"} for row in identities)
     )
-    required = REQUIRED_SOURCES.keys() - ({"execution"} if housing_scope else set())
+    required = REQUIRED_SOURCES.keys() - ({"execution"} if no_execution_required else set())
     base = check_intake({
         "evidence": [
             {

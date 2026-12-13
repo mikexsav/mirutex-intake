@@ -11,7 +11,10 @@ import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
+
+from docx.opc.exceptions import PackageNotFoundError
+from lxml.etree import XMLSyntaxError
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -22,11 +25,11 @@ from modules.parser_reconciliation.reconcile import canon_text
 
 
 PART_PATTERN = re.compile(r"(?<!\w)(вал|корпус)\s*(\d+)(?:\s*-\s*(\d+))?(?!\w)", re.I)
-EXECUTION = re.compile(r"исполнени\w*\s*(?:№|номер)?\s*([0-9]{1,3})", re.I)
-FIGURE = re.compile(r"\bрис(?:унок|унка)?\.?\s*(?:№\s*)?([^\s.,;:)]+)", re.I)
+EXECUTION = re.compile(r"\bисполнени\w*\s*(?:№|номер|:)?\s*([^\s.,;:)]+)", re.I)
+FIGURE = re.compile(r"\bрис(?:унок|унка)?\b\.?\s*(?:№\s*)?([^\s.,;:)]+)", re.I)
 MATERIAL = re.compile(
-    r"(?<!\w)(?P<grade>(?:сталь\s+|ст\.\s*)[\w-]*\d[\w-]*|вч\s*-?\s*\d{2,3}|сч\s*-?\s*\d{2,3})"
-    r"(?:\s+гост\s*(?P<standard>\d{3,6}\s*-\s*\d{2,4}))?",
+    r"(?<!\w)(?P<grade>(?:сталь\s+|ст\.\s*)[\w-]*\d[\w-]*|вч\s*-?\s*\d{2,3}|сч\s*-?\s*\d{2,3})(?!\w)"
+    r"(?:\s+гост\s*(?P<standard>\d{3,6}\s*-\s*\d{2,4})(?!\w))?",
     re.I,
 )
 STAMP_PART = (0.88, 0.89, 0.945, 0.929)
@@ -82,12 +85,15 @@ def part_id(text):
 
 
 def material_parts(value):
-    match = MATERIAL.search(canon_text(value))
+    normalized = canon_text(value)
+    match = MATERIAL.search(normalized)
     if not match:
+        return None
+    if not match["standard"] and re.match(r"\s*гост", normalized[match.end():]):
         return None
     grade = match["grade"]
     if re.match(r"^ст(?:аль)?[ .]+", grade):
-        grade = "Сталь " + grade.split()[-1].upper()
+        grade = "Сталь " + re.sub(r"^ст(?:аль)?[ .]+", "", grade).upper()
     else:
         grade = re.sub(r"[ \-]", "", grade).upper()
     standard = re.sub(r"\s+", "", match["standard"]) if match["standard"] else None
@@ -113,12 +119,14 @@ def selected_reading(rows, field):
 
 
 def extract_request(path, part):
-    with ZipFile(path) as archive:
-        entries = archive.infolist()
-        if len(entries) > 600 or sum(entry.file_size for entry in entries) > 40 * 1024 * 1024:
-            raise DocumentError("Содержимое DOCX превышает допустимый объём.")
     try:
+        with ZipFile(path) as archive:
+            entries = archive.infolist()
+            if len(entries) > 600 or sum(entry.file_size for entry in entries) > 40 * 1024 * 1024:
+                raise DocumentError("Содержимое DOCX превышает допустимый объём.")
         result = parse_docx(path, part)
+    except (BadZipFile, PackageNotFoundError, XMLSyntaxError, KeyError) as error:
+        raise DocumentError("ТЗ должно быть читаемым документом DOCX.") from error
     except ValueError as error:
         raise DocumentError(str(error)) from error
 
@@ -127,13 +135,16 @@ def extract_request(path, part):
         line = mention["text"]
         where = request_location(mention["source"])
         extracted["part"].append(Reading(part, where))
-        if execution := EXECUTION.search(line):
-            extracted["execution"].append(Reading(execution[1].zfill(2), where))
-        if figure := FIGURE.search(line):
+        for execution in EXECUTION.finditer(line):
+            code = execution[1].zfill(2) if re.fullmatch(r"[0-9]{1,3}", execution[1]) else None
+            extracted["execution"].append(Reading(code, where))
+        for figure in FIGURE.finditer(line):
             value = int(figure[1]) if re.fullmatch(r"[0-9]{1,4}", figure[1]) else None
             extracted["figure"].append(Reading(value, where))
-        if marker := re.search(r"\bматериал\s*[:—-]\s*", line, re.I):
-            parsed = material_parts(line[marker.end():])
+        for clause in re.split(r"\bматериал\s*[:—–-]\s*", line, flags=re.I)[1:]:
+            parsed = material_parts(clause)
+            if len(MATERIAL.findall(canon_text(clause))) != 1:
+                parsed = None
             extracted["material"].append(Reading(canonical_material(parsed) if parsed else None, where))
     return {key: selected_reading(rows, key) for key, rows in extracted.items()}, result
 
@@ -171,7 +182,7 @@ def render_evidence(path, bbox, work):
     width, height = sheet_size(path)
     if (
         not isinstance(bbox, list) or len(bbox) != 4
-        or not all(isinstance(value, (int, float)) and math.isfinite(value) for value in bbox)
+        or not all(type(value) in (int, float) and 0 <= value <= 4001 and math.isfinite(value) for value in bbox)
     ):
         raise DocumentError("Не указаны координаты места на листе.")
     left, top, right, bottom = bbox
@@ -316,7 +327,8 @@ def extract_drawing(path, part, requested_execution, work, *, vector_only=False)
         # A standalone OCR grade without its standard is too weak to accept from this stamp.
         value = canonical_material(candidate) if candidate and candidate[1] else None
         part_text = ocr_region(path, dimensions, STAMP_PART, work, "designation")
-        identity = next((part_id(m.group()) for m in PART_PATTERN.finditer(part_text)), None)
+        identities = {part_id(m.group()) for m in PART_PATTERN.finditer(part_text)}
+        identity = identities.pop() if len(identities) == 1 else None
         part_value = identity[0] if identity and not identity[1] else None
         variants = {}
         if part_value == "Вал 1" and requested_execution is not None:
@@ -326,12 +338,13 @@ def extract_drawing(path, part, requested_execution, work, *, vector_only=False)
                 row_ids = [entry for entry in row_ids if entry and entry[0] == part_value]
                 figures = [int(line) for line in lines if re.fullmatch(r"[1-9]\d?", line.strip())]
                 if len(row_ids) == len(figures) == 1:
-                    variants[row_ids[0][1] or "00"] = (figures[0], region)
+                    code = row_ids[0][1] or "00"
+                    variants[code] = None if code in variants else (figures[0], region)
         execution = figure = None
         width, height = dimensions
         def box(region):
             return (region[0] * width, region[1] * height, region[2] * width, region[3] * height)
-        if requested_execution in variants:
+        if variants.get(requested_execution):
             where = f"таблица исполнений, строка {requested_execution}"
             number, region = variants[requested_execution]
             execution = Reading(requested_execution, where, 1, box(region), "ocr")

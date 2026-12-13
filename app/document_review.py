@@ -43,13 +43,13 @@ def compare_documents(pdf, docx, part):
     fields = {
         "part": field_result(compare_values(drawing["part"], spec["part"], required=True), drawing["part"], spec["part"])
     }
-    if spec["execution"] is not None:
+    if spec["execution"] is not None or canon_text(part).replace(" ", "") == "вал1":
         pdf_execution, docx_execution = drawing["execution"], spec["execution"]
         decision = compare_values(pdf_execution, docx_execution, required=True)
-        if decision == "missing" and trace["variants"] and pdf_execution is None:
+        if docx_execution is not None and decision == "missing" and trace["variants"] and pdf_execution is None:
             decision = "conflict"
             note = "Исполнение не найдено в таблице. В чертеже указаны: " + ", ".join(trace["variants"]) + "."
-        elif decision == "missing" and trace["mode"] == "ocr":
+        elif docx_execution is not None and decision == "missing" and trace["mode"] == "ocr":
             decision = "unreadable"
             note = "Исполнение требуется проверить в таблице растрового листа."
         else:

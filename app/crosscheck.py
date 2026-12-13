@@ -1,12 +1,13 @@
 """Compare model evidence against each source independently."""
 from document_extract import material_parts
 from integrate_intake import parse_cowork_export
+from check_intake import normalize
 from review import build_report, comparison_value, SOURCE_LABELS, LABELS
 
 
 def readings(report, local=False):
     result = {}
-    names = {row["value"].lower() for row in report["fields"].get("detail", [])
+    names = {normalize(row["value"]) for row in report["fields"].get("detail", [])
              if row["source"] == "drawing" and row["value"]}
     for key, rows in report["fields"].items():
         for row in rows:
@@ -16,7 +17,7 @@ def readings(report, local=False):
                 if material:
                     value, standard = material
                     if standard:
-                        result["material_standard", row["source"]] = {standard.lower()}
+                        result.setdefault(("material_standard", row["source"]), set()).add(normalize(standard))
             normalized = comparison_value(key, value, row["source"], row["reference"], names)
             result.setdefault((key, row["source"]), set()).add(normalized)
     return result
@@ -49,6 +50,14 @@ def crosscheck(report, response):
             if issue["blocking"]:
                 blocked.add(issue["field"])
                 report["issues"].append({**issue, "question": "GigaCowork. " + issue["question"]})
+        # A separate standard or revision may exist only in the model response.
+        existing = {item["key"] for item in report["criteria"]}
+        for key in sorted(blocked - existing):
+            report["criteria"].append({
+                "key": key, "label": LABELS[key], "state": "model_difference",
+                "blocking": True, "evidence": [],
+            })
+            report["fields"][key] = []
         for item in report["criteria"]:
             if item["key"] in blocked and not item["blocking"]:
                 item.update(state="model_difference", blocking=True)

@@ -51,7 +51,7 @@ def _part_pattern(part_name: str) -> re.Pattern[str]:
 
     # Запрещаем продолжение номера исполнения вида -01, -02 и т.п.
     return re.compile(
-        r"(?<![\w])" + body + r"(?!\s*-\s*\d)(?![\w])",
+        r"(?<![\w])" + body + r"(?!\s*[-−–—‑]\s*\d)(?![\w])",
         re.IGNORECASE,
     )
 
