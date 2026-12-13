@@ -124,8 +124,12 @@ def extract_request(path, part):
             entries = archive.infolist()
             if len(entries) > 600 or sum(entry.file_size for entry in entries) > 40 * 1024 * 1024:
                 raise DocumentError("Содержимое DOCX превышает допустимый объём.")
+            if any(item.flag_bits & 1 for item in entries):
+                raise DocumentError("Снимите пароль с DOCX перед проверкой.")
+            if len({item.filename for item in entries}) != len(entries):
+                raise DocumentError("В DOCX обнаружены повторяющиеся файлы.")
         result = parse_docx(path, part)
-    except (BadZipFile, PackageNotFoundError, XMLSyntaxError, KeyError) as error:
+    except (BadZipFile, PackageNotFoundError, XMLSyntaxError, KeyError, NotImplementedError) as error:
         raise DocumentError("ТЗ должно быть читаемым документом DOCX.") from error
     except ValueError as error:
         raise DocumentError(str(error)) from error
@@ -134,6 +138,10 @@ def extract_request(path, part):
     for mention in result["detail_mentions"]:
         line = mention["text"]
         where = request_location(mention["source"])
+        identities = {part_id(m.group()) for m in PART_PATTERN.finditer(line)}
+        if len(identities) > 1 and (EXECUTION.search(line) or FIGURE.search(line)
+                                    or re.search(r"\bматериал\b", line, re.I)):
+            raise DocumentError(f"{where}. Разделите требования к разным деталям по строкам.")
         extracted["part"].append(Reading(part, where))
         for execution in EXECUTION.finditer(line):
             code = execution[1].zfill(2) if re.fullmatch(r"[0-9]{1,3}", execution[1]) else None

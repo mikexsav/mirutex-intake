@@ -117,7 +117,7 @@ def canon_text(s: Any) -> str:
 
 def to_number(v: Any) -> float | None:
     """'1,21 кг' → 1.21; None/мусор → None."""
-    if v is None or v == "":
+    if v is None or v == "" or isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
         return float(v)
@@ -181,7 +181,7 @@ def compare_document(a: dict, b: dict) -> list[Finding]:
             f.message = "Значение найдено только одним парсером — подтвердить по чертежу"
         elif rule.kind == "number":
             na, nb = to_number(va), to_number(vb)
-            if num_equal(na, nb, rel_tol=rule.rel_tol):
+            if na is not None and nb is not None and num_equal(na, nb, rel_tol=rule.rel_tol):
                 f.merged = na
             else:
                 f.status = Status.CONFLICT
@@ -193,8 +193,10 @@ def compare_document(a: dict, b: dict) -> list[Finding]:
                 f.merged = va
                 if str(va).strip() != str(vb).strip():
                     f.message = "Совпало после нормализации (раскладка/запятые/пробелы)"
-            elif tokens_contained(ca, cb) or tokens_contained(cb, ca):
+            elif name != "designation" and (tokens_contained(ca, cb) or tokens_contained(cb, ca)):
                 f.status, f.merged = Status.PARTIAL, (va if len(ca) > len(cb) else vb)
+                if rule.critical:
+                    f.severity = Severity.MAJOR
                 f.message = "Один источник дал более полное значение"
             elif not rule.critical and difflib.SequenceMatcher(None, ca, cb).ratio() >= 0.85:
                 f.status, f.merged = Status.PARTIAL, va
@@ -436,11 +438,11 @@ def compare_roughness(list_a: list, list_b: list) -> list[Finding]:
 # ───────────────────────────── технические требования ─────────────────────────────
 
 def _req_canon(s: str) -> str:
-    return canon_text(re.sub(r"^\s*\d+\s*[.)]\s*", "", str(s)))   # убрать нумерацию "3."
+    return canon_text(re.sub(r"^\s*\d+\s*[.)](?!\d)\s*", "", str(s)))   # убрать нумерацию "3."
 
 
 def _numbers(s: str) -> list[float]:
-    return sorted(float(x) for x in re.findall(r"\d+(?:\.\d+)?", s))
+    return [float(x) for x in re.findall(r"[+-]?\d+(?:\.\d+)?", s)]
 
 
 def compare_requirements(list_a: list, list_b: list) -> list[Finding]:
@@ -458,12 +460,13 @@ def compare_requirements(list_a: list, list_b: list) -> list[Finding]:
             out.append(Finding("requirements", key, Status.CONFLICT, Severity.MAJOR,
                                list_a[i], list_b[j], None,
                                f"Похожие требования, но разные числа: {_numbers(A[i])} ≠ {_numbers(B[j])}"))
-        elif ratio >= 0.9:
+        elif A[i] == B[j]:
             out.append(Finding("requirements", key, Status.MATCH, Severity.INFO,
                                list_a[i], list_b[j], list_a[i]))
         else:
-            out.append(Finding("requirements", key, Status.PARTIAL, Severity.INFO,
-                               list_a[i], list_b[j], max(list_a[i], list_b[j], key=len),
+            # Similarity identifies a pair, but cannot establish semantic equivalence.
+            out.append(Finding("requirements", key, Status.PARTIAL, Severity.MAJOR,
+                               list_a[i], list_b[j], None,
                                f"Формулировки отличаются (сходство {ratio:.0%}), числа совпадают"))
     for i, x in enumerate(list_a):
         if i not in used_a:
@@ -505,7 +508,7 @@ class ReconciliationResult:
         """Сводные данные: согласованные значения + список вопросов к инженеру."""
         doc, dims, rough, reqs, unresolved = {}, [], [], [], []
         for f in self.findings:
-            if f.merged is None and f.status in (Status.CONFLICT, Status.MISSING):
+            if f.merged is None and f.status != Status.MATCH:
                 unresolved.append(f.to_dict())
                 continue
             if f.section == "document":
@@ -579,7 +582,7 @@ def reconcile(a: dict, b: dict) -> ReconciliationResult:
     findings += compare_roughness(a.get("roughness") or [], b.get("roughness") or [])
     findings += compare_requirements(a.get("requirements") or [], b.get("requirements") or [])
 
-    agreed = sum(f.status in (Status.MATCH, Status.PARTIAL) for f in findings)
+    agreed = sum(f.status == Status.MATCH or (f.status == Status.PARTIAL and f.merged is not None) for f in findings)
     agreement = agreed / len(findings) if findings else 0.0
     verdict = decide_verdict(findings, agreement)
     return ReconciliationResult(a.get("source", "A"), b.get("source", "B"),

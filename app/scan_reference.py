@@ -1,5 +1,7 @@
 """Check individual scan regions against the supplied vector drawing library."""
 
+from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 
 import pypdfium2 as pdfium
@@ -25,12 +27,23 @@ def render_regions(path, regions):
         return result
 
 
+@lru_cache(maxsize=2)
+def _reference(original, stamp, regions):
+    # Only the bundled reference is reusable. Uploaded scans are always rendered anew.
+    return render_regions(original, dict(regions))
+
+
 def matching_regions(scan, original, regions):
     """Only compression noise is allowed, even a small local edit rejects a region."""
     try:
         actual = render_regions(scan, regions)
-        expected = render_regions(original, regions)
-    except pdfium.PdfiumError:
+        if isinstance(original, Path):
+            info = original.stat()
+            stamp = (info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            expected = _reference(original, stamp, tuple(regions.items()))
+        else:
+            expected = render_regions(original, regions)
+    except (OSError, pdfium.PdfiumError):
         return set()
     matched = set()
     for key in actual.keys() & expected.keys():

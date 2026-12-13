@@ -62,26 +62,19 @@ async function run() {
   await notify({stage:"GigaCowork анализирует документы…"});
   const content = await wait(() => {
     if (!button("Копировать ответ") || button("Остановить")) return;
-    const blocks = [...document.querySelectorAll("pre code, pre, code, p")];
-    const candidates = blocks.map(block => block.innerText || block.textContent);
-    candidates.push(document.body.innerText);
-    for (const candidate of candidates) {
-      const text = candidate.replace(/[“”]/g, '"');
-      const start = text.search(/\{\s*"evidence"\s*:\s*\[|\[\s*\{\s*"(field|source|reference|value)"\s*:/);
-      if (start < 0) continue;
-      const end = text[start] === "[" ? "]" : "}";
-      for (let cursor = text.indexOf(end, start); cursor >= 0; cursor = text.indexOf(end, cursor + 1)) {
-        if (cursor - start > 240000) break;
-        const raw = text.slice(start, cursor + 1);
-        try {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return '{"evidence":' + raw + '}';
-          if (Array.isArray(parsed.evidence)) return raw;
-        } catch { /* A nested object or a bracket inside a value. */ }
-      }
+    const blocks = [...document.querySelectorAll("pre, p")].filter(visible).reverse();
+    for (const block of blocks) {
+      const raw = extractCoworkEvidence(block.innerText || block.textContent);
+      if (raw) return raw;
     }
+    const fallback = extractCoworkEvidence(document.body.innerText);
+    if (fallback) return fallback;
     throw Error("Ответ получен без читаемого списка полей. Откройте задачу для проверки.");
   }, 530);
   await notify({content});
 }
-run().catch(error => notify({error:error.message}));
+run().catch(async error => {
+  // A tab can outlive its extension context after a Chrome extension reload.
+  try { await notify({error:error.message}); }
+  catch { /* The local port handles disconnect and offers a retry. */ }
+});

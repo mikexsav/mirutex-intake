@@ -161,6 +161,9 @@ def create_app():
         try:
             with TemporaryDirectory(prefix="intake-upload-") as work:
                 folder = Path(work)
+                if (any(len(request.files.getlist(k)) != 1 for k in ("drawing", "request"))
+                        or any(len(request.form.getlist(k)) > 1 for k in ("part", "cowork"))):
+                    raise ValueError("Для сверки нужны один PDF, один DOCX и одна выбранная деталь.")
                 pdf, drawing_name = save_upload("drawing", ".pdf", folder)
                 docx, request_name = save_upload("request", ".docx", folder)
                 part = request.form.get("part", "").strip()

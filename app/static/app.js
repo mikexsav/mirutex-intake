@@ -75,8 +75,10 @@ function showEmpty(message) {
 }
 
 let remoteId = null;
+let remoteKit = null;
 function invalidate() {
   remoteId = null;
+  remoteKit = null;
   byId("session").hidden = true;
   activeRequest?.abort();
   activeRequest = null;
@@ -121,6 +123,7 @@ async function performCheck(operation, onSuccess) {
 
 function showExample(name) {
   remoteId = null;
+  remoteKit = null;
   byId("session").hidden = true;
   return performCheck(
     signal => fetchJSON("/api/examples/documents/" + name, { signal }),
@@ -369,6 +372,7 @@ window.addEventListener("message", event => {
   if (message.stage && !message.session) {
     invalidate();
     remoteId = message.id;
+    remoteKit = {part: partName.value.trim(), drawing: drawingFile.files[0], request: requestFile.files[0]};
     setBusy(true);
   }
   if (message.error && !message.session && !remoteId) return setError(message.error);
@@ -378,7 +382,13 @@ window.addEventListener("message", event => {
     byId("session").hidden = false;
   }
   if (message.stage) return showEmpty(message.stage);
+  if (!remoteKit || remoteKit.part !== partName.value.trim() ||
+      remoteKit.drawing !== drawingFile.files[0] || remoteKit.request !== requestFile.files[0]) {
+    invalidate();
+    return;
+  }
   remoteId = null;
+  remoteKit = null;
   if (message.error) {
     setBusy(false);
     setError(message.error);
@@ -401,6 +411,7 @@ window.addEventListener("message", event => {
 
 form.addEventListener("submit", event => {
   event.preventDefault();
+  if (remoteId) return;
   const mode = form.elements.mode.value;
   if (mode === "documents") {
     const selected = exampleButtons.find(button => button.getAttribute("aria-pressed") === "true");

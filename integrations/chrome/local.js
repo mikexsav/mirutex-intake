@@ -18,16 +18,25 @@ if (location.origin === "http://127.0.0.1:8765" && location.pathname === "/") {
       button.disabled = true;
       const previous = document.getElementById("session");
       previous.hidden = true;
-      const port = chrome.runtime.connect({name: "review"});
+      let port;
+      try {
+        port = chrome.runtime.connect({name: "review"});
+      } catch {
+        button.disabled = false;
+        return send({error: "Обновите страницу после перезапуска расширения."});
+      }
       const timer = setTimeout(() => finish({error: "Время ожидания истекло. Проверьте задачу в GigaCowork."}), 600000);
-      const heartbeat = setInterval(() => port.postMessage({type: "ping"}), 20000);
+      const heartbeat = setInterval(() => {
+        try { port.postMessage({type: "ping"}); }
+        catch { finish({error: "Связь с расширением прервана. Обновите страницу."}); }
+      }, 20000);
       let done = false;
       function finish(data) {
         if (done) return;
         done = true;
         clearTimeout(timer);
         clearInterval(heartbeat);
-        port.disconnect();
+        try { port.disconnect(); } catch { /* Chrome already closed the channel. */ }
         button.disabled = false;
         send(data);
       }
