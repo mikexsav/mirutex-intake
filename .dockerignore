@@ -1,0 +1,12 @@
+.git
+**/.DS_Store
+**/.venv
+**/.pytest_cache
+**/__pycache__
+build
+docs
+platform
+case_materials
+tests/component_checks
+modules/drawing_parser/bin
+modules/drawing_parser/licenses

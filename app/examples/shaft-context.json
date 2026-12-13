@@ -1,0 +1,5 @@
+[
+  {"field": "drawing_figure", "source": "drawing", "reference": "Вал 1 чертеж.pdf, PDF-страница 1, таблица исполнений, строка «Вал 1»", "value": "1"},
+  {"field": "drawing_figure", "source": "request", "reference": "Техническое задание.docx, «Исходные данные», первый пункт", "value": "1"},
+  {"field": "material_standard", "source": "drawing", "reference": "Вал 1 чертеж.pdf, PDF-страница 1, основная надпись", "value": "ГОСТ 4543-71"}
+]

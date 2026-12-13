@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Сверка инженерных документов · Mirutex</title>
+  <link rel="icon" href="{{ url_for('static', filename='mirutex.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">К рабочей области</a>
+  <header class="site-header">
+    <div class="wrap mast">
+      <a class="brand" href="#top" aria-label="Mirutex, в начало">
+        <img src="{{ url_for('static', filename='mirutex.png') }}" alt="" width="30" height="30">
+        <span>Mirutex</span>
+      </a>
+      <nav aria-label="Разделы приложения">
+        <button type="button" id="open-rules">Критерии проверки</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="workspace" class="wrap workspace" aria-labelledby="workspace-title">
+      <div class="workspace-header">
+        <div>
+          <h1 id="workspace-title">Сверка чертежа и ТЗ</h1>
+          <p>Одна деталь и одно исполнение на проверку.</p>
+        </div>
+        <div class="examples" aria-label="Примеры">
+          <span>Примеры</span>
+          <button type="button" data-example="shaft" aria-pressed="false">Вал 1</button>
+          <button type="button" data-example="conflict" aria-pressed="false">Конфликт материала</button>
+          <button type="button" data-example="housing" aria-pressed="false">Другой чертёж</button>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <form id="review-form" class="input-panel">
+          <h2>Входные данные</h2>
+          <fieldset class="mode">
+            <legend class="visually-hidden">Способ загрузки</legend>
+            <label><input type="radio" name="mode" value="documents" checked><span>PDF и DOCX</span></label>
+            <label><input type="radio" name="mode" value="cowork"><span>GigaCowork</span></label>
+            <label><input type="radio" name="mode" value="team"><span>Две выписки</span></label>
+          </fieldset>
+
+          <div id="source-documents" class="source-panel">
+            <label class="document-input" for="part-name">
+              Обозначение в ТЗ
+              <input id="part-name" type="text" list="part-examples" placeholder="Например, Вал 1" maxlength="32">
+            </label>
+            <datalist id="part-examples">
+              <option>Вал 1</option><option>Вал 2</option><option>Корпус 1</option><option>Корпус 2</option>
+            </datalist>
+            <label class="document-input" for="drawing-file">
+              Чертёж (PDF)
+              <input id="drawing-file" type="file" accept=".pdf,application/pdf">
+            </label>
+            <label class="document-input" for="request-file">
+              Техническое задание (DOCX)
+              <input id="request-file" type="file" accept=".docx">
+            </label>
+          </div>
+
+          <div id="source-cowork" class="source-panel" hidden>
+            <div class="source-label">
+              <label for="cowork-content">Ответ GigaCowork</label>
+              <label class="file-picker">Выбрать файл
+                <input type="file" accept=".json,.md,.txt" data-target="cowork-content" aria-label="Выбрать файл с ответом GigaCowork">
+              </label>
+            </div>
+            <textarea id="cowork-content" rows="8" spellcheck="false" autocomplete="off" placeholder="Вставьте ответ с JSON-блоком" aria-describedby="cowork-hint"></textarea>
+            <p id="cowork-hint" class="hint">.json, .md или .txt</p>
+            <a class="cowork-link" href="https://universities.cowork.ru/workspaces/b0e065d1-8181-4f61-ad36-064b1759a91c?tab=new-task" target="_blank" rel="noopener noreferrer">Открыть пространство Mirutex</a>
+          </div>
+
+          <div id="source-team" class="source-panel" hidden>
+            <div class="source-label">
+              <label for="drawing-content">Выписка из чертежа</label>
+              <label class="file-picker">Выбрать файл
+                <input type="file" accept=".json,.txt" data-target="drawing-content" aria-label="Выбрать JSON из чертежа">
+              </label>
+            </div>
+            <textarea id="drawing-content" rows="4" spellcheck="false" autocomplete="off" placeholder="JSON из чертежа"></textarea>
+            <div class="source-label team-second">
+              <label for="request-content">Выписка из ТЗ / заказа</label>
+              <label class="file-picker">Выбрать файл
+                <input type="file" accept=".json,.txt" data-target="request-content" aria-label="Выбрать JSON из ТЗ или заказа">
+              </label>
+            </div>
+            <textarea id="request-content" rows="4" spellcheck="false" autocomplete="off" placeholder="JSON из ТЗ или заказа"></textarea>
+          </div>
+
+          <p id="input-error" class="input-error" role="alert" hidden></p>
+          <button class="primary" id="run-review" type="submit">Сверить комплект</button>
+          <div id="remote-panel">
+            <button type="button" id="remote-review" disabled>Сверить с GigaCowork</button>
+            <p id="remote-help" class="hint">Для отправки файлов подключите расширение Mirutex в Chrome на порту 8765.</p>
+            <a id="session" class="cowork-link" target="_blank" rel="noopener noreferrer" hidden>Открыть задачу</a>
+          </div>
+        </form>
+
+        <section id="result-panel" class="result-panel" aria-labelledby="result-title" aria-busy="true">
+          <div class="result-header">
+            <div>
+              <h2 id="result-title">Результат проверки</h2>
+              <p id="report-context" class="hint" hidden></p>
+            </div>
+            <details class="export" id="export-menu" hidden>
+              <summary>Экспорт</summary>
+              <div>
+                <button type="button" id="print-review">Печать / PDF</button>
+                <button type="button" data-export="json">Скачать JSON</button>
+                <button type="button" data-export="md">Скачать Markdown</button>
+              </div>
+            </details>
+          </div>
+          <p id="report-state" class="empty-state" role="status" aria-live="polite">Загружаем пример комплекта…</p>
+
+          <div id="result-body" hidden>
+            <dl id="processing-trace" class="processing-trace" aria-label="Ход проверки" hidden>
+              <div><dt>Комплект</dt><dd id="trace-files"></dd></div>
+              <div><dt>Извлечение</dt><dd id="trace-method"></dd></div>
+              <div><dt>Сверка</dt><dd id="trace-criteria"></dd></div>
+            </dl>
+            <div id="verdict" class="verdict">
+              <p id="verdict-title" class="verdict-title"></p>
+              <p id="verdict-note" class="verdict-note"></p>
+            </div>
+            <dl class="metrics" aria-label="Сводка проверки">
+              <div><dt>Совпадения</dt><dd id="metric-matched">0</dd></div>
+              <div><dt>Блокирующие поля</dt><dd id="metric-blocking">0</dd></div>
+              <div><dt>К уточнению</dt><dd id="metric-review">0</dd></div>
+            </dl>
+            <button type="button" id="inspect" hidden>Сопоставить с оригиналами</button>
+            <table id="criteria-table">
+              <caption class="visually-hidden">Результаты по полям</caption>
+              <thead>
+                <tr><th scope="col">Критерий</th><th scope="col">Чертёж</th><th scope="col">ТЗ / заказ</th><th scope="col">Проверка</th></tr>
+              </thead>
+              <tbody id="criteria-rows"></tbody>
+            </table>
+            <section id="follow-ups" class="follow-ups" aria-labelledby="follow-title" hidden>
+              <h3 id="follow-title">Что уточнить</h3>
+              <ul id="follow-list"></ul>
+            </section>
+            <details id="remote-evidence" class="request-requirements" hidden>
+              <summary>Выписки GigaCowork</summary>
+              <ol id="model-list"></ol>
+            </details>
+            <details id="request-requirements" class="request-requirements" hidden>
+              <summary>Требования из ТЗ</summary>
+              <ol id="requirements-list"></ol>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="rules" aria-labelledby="rules-title">
+    <form method="dialog" class="dialog-content">
+      <div class="dialog-heading">
+        <h2 id="rules-title">Критерии проверки</h2>
+        <button type="submit" class="close" aria-label="Закрыть окно">×</button>
+      </div>
+      <dl>
+        <dt>Деталь и исполнение</dt><dd>Нужны значения из чертежа и из ТЗ или заказа.</dd>
+        <dt>Марка материала</dt><dd>Нужна выписка из чертежа. Сверка с ТЗ доступна, если в нём указана марка.</dd>
+        <dt>Рисунок, стандарт, ревизия и обозначение</dt><dd>Сверяются те значения, которые есть в выписках. Явное расхождение блокирует передачу комплекта.</dd>
+        <dt>Источники</dt><dd>Для каждой выписки укажите файл и страницу, зону листа или пункт ТЗ. Технолог сверяет значения с оригиналами.</dd>
+      </dl>
+      <button type="submit" class="primary">Понятно</button>
+    </form>
+  </dialog>
+  <dialog id="source-preview" aria-labelledby="preview-title">
+    <div class="dialog-content">
+      <form method="dialog" class="dialog-heading">
+        <h2 id="preview-title">Фрагмент чертежа</h2>
+        <button type="submit" class="close" aria-label="Закрыть фрагмент">×</button>
+      </form>
+      <div id="preview-fields" aria-label="Поля чертежа"></div>
+      <div class="documents-pair">
+        <section>
+          <h3 id="drawing-reading"></h3>
+          <p id="preview-status" class="hint" role="status"></p>
+          <img id="preview-image" alt="Фрагмент исходного PDF с указанным значением" hidden>
+        </section>
+        <section>
+          <h3 id="request-reading"></h3>
+          <p id="quote-source" class="hint"></p>
+          <blockquote id="quote"></blockquote>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <p id="announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+</body>
+</html>

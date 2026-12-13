@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+build/
+.platform/
+.pytest_cache/
+/case_materials/*.webm
+/case_materials/*.zip
+/case_materials/kit/*.djvu
+/tests/component_checks/sample_kit/*.djvu
+/platform/*.zip
+/platform/03. */
+/platform/04. */
+.env
+.env.*
+!.env.example

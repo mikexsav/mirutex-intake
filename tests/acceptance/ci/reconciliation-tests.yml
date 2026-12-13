@@ -1,0 +1,43 @@
+name: Reconciliation tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      RECONCILIATION_ADAPTER: ${{ vars.RECONCILIATION_ADAPTER }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check fixture integrity
+        run: python reconciliation-tests/run_tests.py --junit test-reports/fixtures.xml
+      # Add dependency installation here if required by the team's adapter.
+      - name: Run the team's reconciliation pipeline
+        if: ${{ env.RECONCILIATION_ADAPTER != '' }}
+        shell: pwsh
+        run: |
+          python reconciliation-tests/run_tests.py --timeout 60 --junit test-reports/acceptance.xml -- python "$env:RECONCILIATION_ADAPTER"
+          exit $LASTEXITCODE
+      - name: Show integration status
+        if: ${{ env.RECONCILIATION_ADAPTER == '' }}
+        run: echo "Fixture integrity only. Set RECONCILIATION_ADAPTER to enable acceptance tests."
+      - name: Upload test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-tests-${{ matrix.os }}
+          path: test-reports/*.xml

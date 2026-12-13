@@ -1,0 +1,9 @@
+{
+  "evidence": [
+    {"field": "detail", "source": "drawing", "reference": "Вал 1 чертеж.pdf, лист PDF 1, верхнее поле и таблица исполнений", "value": "Вал 1"},
+    {"field": "execution", "source": "drawing", "reference": "Вал 1 чертеж.pdf, лист PDF 1, таблица исполнений, строка «Вал 1» → рис. 1, без суффикса. Обозначение «00» взято из ТЗ для этой строки", "value": "00"},
+    {"field": "material", "source": "drawing", "reference": "Вал 1 чертеж.pdf, лист PDF 1, основная надпись. Там же указан ГОСТ 4543-71", "value": "38Х2МЮА"},
+    {"field": "detail", "source": "request", "reference": "Техническое задание.docx, «Исходные данные», первый пункт", "value": "Вал 1"},
+    {"field": "execution", "source": "request", "reference": "Техническое задание.docx, «Исходные данные», первый пункт, исполнение 00, рис. 1", "value": "00"}
+  ]
+}

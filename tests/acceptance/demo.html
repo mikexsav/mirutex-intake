@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Демонстрация автотестов сверки чертежей и ТЗ</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font-size-base: 1rem;
+      --muted-foreground: light-dark(#475569,#a9b5c5);
+      --surface: light-dark(#fff,#182230);
+      --line: light-dark(#dce4ef,#374457);
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+    * {box-sizing:border-box}
+    body {margin:0;color:light-dark(#142438,#eef3fb);background:light-dark(#edf2f8,#111821)}
+    main {width:min(50rem,calc(100% - 1.5rem));margin:clamp(1rem,5vw,4rem) auto;padding:clamp(1rem,4vw,2.4rem);background:var(--surface);border:1px solid var(--line);border-radius:1rem}
+    h1 {font-size:clamp(1.45rem,4vw,2rem);line-height:1.15;margin:0 0 .55rem}
+    header p {margin:0 0 1.35rem}
+    .text-muted {color:var(--muted-foreground)}
+    .text-small {font-size:.875rem}
+    select {font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:.65rem;max-width:100%;width:100%}
+    :focus-visible {outline:3px solid light-dark(#2563eb,#82afff);outline-offset:3px}
+    table {width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;overflow-wrap:anywhere}
+    th,td {padding:.52rem .32rem;border-bottom:1px solid var(--line);vertical-align:top}
+    th:first-child {width:27%}
+    hr {border:0;border-top:1px solid var(--line)}
+    code {padding:.08rem .3rem;border-radius:.28rem;background:light-dark(#e9f1fb,#26354a)}
+    #recon-demo-result {color:light-dark(#166534,#8ce5a2)}
+    #reconciliation-demo:has(select option[value="fault"]:checked) #recon-demo-result {color:light-dark(#b42318,#ff9e95)}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Как автотест проверяет сверку</h1>
+    <p class="text-muted">Выбери сценарий. Сравни, что записано в PDF и ТЗ, затем посмотри результат теста. Демонстрация показывает результаты, полученные с локальным проверочным адаптером.</p>
+  </header>
+<div id="reconciliation-demo">
+  <style>
+    #reconciliation-demo {display:grid;gap:calc(var(--font-size-base) * .75)}
+    #reconciliation-demo .demo-fields {display:grid;gap:.45rem;min-width:0}
+    #reconciliation-demo pre {margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+    #reconciliation-demo .demo-result {display:flex;flex-wrap:wrap;gap:.45rem 1rem}
+    #reconciliation-demo .demo-label {color:var(--muted-foreground)}
+  </style>
+  <div class="demo-fields">
+    <label class="form-label" for="recon-demo-case">Сценарий автотеста</label>
+    <select class="form-select" id="recon-demo-case">
+      <option value="swapped" selected>Подменили чертёж корпуса</option>
+      <option value="correct">Подали правильный чертёж</option>
+      <option value="masked">Закрыли графу материала на скане</option>
+      <option value="fault">Программа пропустила подмену</option>
+    </select>
+  </div>
+  <div aria-live="polite">
+    <table class="table table-sm">
+      <thead><tr><th scope="col">Поле</th><th scope="col">PDF</th><th scope="col">ТЗ Word</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Деталь</th><td id="recon-demo-pdf">Корпус 2</td><td id="recon-demo-word">Корпус 1</td></tr>
+        <tr><th scope="row">Материал</th><td id="recon-demo-pdf-material">ВЧ45 ГОСТ 7293-85</td><td id="recon-demo-word-material">Не указан</td></tr>
+      </tbody>
+    </table>
+    <p class="text-small text-muted" id="recon-demo-location">Источник расхождения в PDF — лист 1, основная надпись.</p>
+    <hr>
+    <div class="demo-result">
+      <span><span class="demo-label">Ожидал тест</span> <code id="recon-demo-expect">conflict</code></span>
+      <span><span class="demo-label">Получил тест</span> <code id="recon-demo-actual">conflict</code></span>
+      <strong id="recon-demo-result">✓ Тест прошёл</strong>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('reconciliation-demo');
+      const cases = {
+        swapped: {
+          pdf:'Корпус 2', word:'Корпус 1', 'pdf-material':'ВЧ45 ГОСТ 7293-85',
+          'word-material':'Не указан', location:'Источник расхождения в PDF — лист 1, основная надпись.',
+          expect:'conflict', actual:'conflict', result:'✓ Тест прошёл'
+        },
+        correct: {
+          pdf:'Корпус 1', word:'Корпус 1', 'pdf-material':'ВЧ45 ГОСТ 7293-85',
+          'word-material':'Не указан', location:'В PDF обозначение взято из основной надписи на листе 1.',
+          expect:'ok', actual:'ok', result:'✓ Тест прошёл'
+        },
+        masked: {
+          pdf:'Вал 1', word:'Вал 1', 'pdf-material':'Не удалось прочитать',
+          'word-material':'Сталь 38Х2МЮА ГОСТ 4543-71', location:'Место для ручной проверки — лист 1, графа материала.',
+          expect:'unreadable', actual:'unreadable', result:'✓ Тест прошёл'
+        },
+        fault: {
+          pdf:'Корпус 2', word:'Корпус 1', 'pdf-material':'ВЧ45 ГОСТ 7293-85',
+          'word-material':'Не указан', location:'Проверочный отчёт намеренно помечен как совпадение.',
+          expect:'conflict', actual:'ok', result:'✗ Тест упал'
+        }
+      };
+      const control = root.querySelector('#recon-demo-case');
+      control.addEventListener('change', () => {
+        for (const [key, value] of Object.entries(cases[control.value])) {
+          root.querySelector('#recon-demo-' + key).textContent = value;
+        }
+      });
+    })();
+  </script>
+</div>
+
+</main>
+</body>
+</html>

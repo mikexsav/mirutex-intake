@@ -1,0 +1,895 @@
+{
+  "source_a": "pdf_text (текстовый слой PDF)",
+  "source_b": "vision_llm (распознавание изображения)",
+  "verdict": "КРИТИЧЕСКОЕ РАСХОЖДЕНИЕ",
+  "agreement": 0.784,
+  "counts": {
+    "MATCH": 28,
+    "PARTIAL": 1,
+    "CONFLICT": 2,
+    "ONLY_A": 4,
+    "ONLY_B": 2,
+    "MISSING": 0
+  },
+  "severity_counts": {
+    "critical": 1,
+    "major": 5,
+    "minor": 2,
+    "info": 1
+  },
+  "findings": [
+    {
+      "section": "document",
+      "key": "designation",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "Вал 2",
+      "value_b": "ВАЛ 2",
+      "merged": "Вал 2",
+      "message": "Совпало после нормализации (раскладка/запятые/пробелы)"
+    },
+    {
+      "section": "document",
+      "key": "name",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "Вал",
+      "value_b": "Вал",
+      "merged": "Вал",
+      "message": ""
+    },
+    {
+      "section": "document",
+      "key": "material",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "Сталь 38Х2МЮА ГОСТ 4543-2016",
+      "value_b": "Сталь 38X2MЮA ГОСТ 4543-2016",
+      "merged": "Сталь 38Х2МЮА ГОСТ 4543-2016",
+      "message": "Совпало после нормализации (раскладка/запятые/пробелы)"
+    },
+    {
+      "section": "document",
+      "key": "mass_kg",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "1,21",
+      "value_b": 1.21,
+      "merged": 1.21,
+      "message": ""
+    },
+    {
+      "section": "document",
+      "key": "scale",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "2:1",
+      "value_b": "2:1",
+      "merged": "2:1",
+      "message": ""
+    },
+    {
+      "section": "document",
+      "key": "format",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "A1",
+      "value_b": "А1",
+      "merged": "A1",
+      "message": "Совпало после нормализации (раскладка/запятые/пробелы)"
+    },
+    {
+      "section": "document",
+      "key": "sheets",
+      "status": "ONLY_A",
+      "severity": "minor",
+      "value_a": 1,
+      "value_b": null,
+      "merged": 1,
+      "message": "Значение найдено только одним парсером — подтвердить по чертежу"
+    },
+    {
+      "section": "document",
+      "key": "litera",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "А",
+      "value_b": "A",
+      "merged": "А",
+      "message": "Совпало после нормализации (раскладка/запятые/пробелы)"
+    },
+    {
+      "section": "dimensions",
+      "key": "141,9-0,2",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 141.9,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "141,9-0,2"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 141.9,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "141.9 -0.2"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 141.9,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "141.9(+0 -0.2)"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "Ø40k6(+0,018 +0,002)",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "diameter",
+        "nominal": 40.0,
+        "fit": "k6",
+        "upper": 0.018,
+        "lower": 0.002,
+        "text": "Ø40k6(+0,018 +0,002)"
+      },
+      "value_b": {
+        "type": "diameter",
+        "nominal": 40.0,
+        "fit": "k6",
+        "upper": 0.018,
+        "lower": 0.002,
+        "text": "⌀40 k6 (+0.018/+0.002)"
+      },
+      "merged": {
+        "type": "diameter",
+        "nominal": 40.0,
+        "fit": "k6",
+        "upper": 0.018,
+        "lower": 0.002,
+        "text": "Ø40k6(+0.018 +0.002)"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "19,6+0,15",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19,6+0,15"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19,6+0,15"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19.6(+0.15 +0)"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "18-0,03",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 18.0,
+        "upper": 0.0,
+        "lower": -0.03,
+        "text": "18-0,03"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 18.0,
+        "upper": 0.0,
+        "lower": -0.03,
+        "text": "18-0,03"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 18.0,
+        "upper": 0.0,
+        "lower": -0.03,
+        "text": "18(+0 -0.03)"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "12,75+0,03",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 12.75,
+        "upper": 0.03,
+        "lower": 0.0,
+        "text": "12,75+0,03"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 12.75,
+        "upper": 0.03,
+        "lower": 0.0,
+        "text": "12,75+0,03"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 12.75,
+        "upper": 0.03,
+        "lower": 0.0,
+        "text": "12.75(+0.03 +0)"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "21,2-0,2",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 21.2,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "21,2-0,2"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 21.2,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "21,2-0,2"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 21.2,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "21.2(+0 -0.2)"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "M39х1,5-6g",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "thread",
+        "nominal": 39.0,
+        "fit": "6g",
+        "pitch": 1.5,
+        "text": "M39х1,5-6g"
+      },
+      "value_b": {
+        "type": "thread",
+        "nominal": 39.0,
+        "fit": "6g",
+        "pitch": 1.5,
+        "text": "M39x1.5-6g"
+      },
+      "merged": {
+        "type": "thread",
+        "nominal": 39.0,
+        "fit": "6g",
+        "pitch": 1.5,
+        "text": "M39x1.5-6g"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "M8-6Н",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "thread",
+        "nominal": 8.0,
+        "fit": "6H",
+        "text": "M8-6Н"
+      },
+      "value_b": {
+        "type": "thread",
+        "nominal": 8.0,
+        "fit": "6H",
+        "text": "M8-6H"
+      },
+      "merged": {
+        "type": "thread",
+        "nominal": 8.0,
+        "fit": "6H",
+        "text": "M8-6H"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "82",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 82.0,
+        "text": "82"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 82.0,
+        "text": "82"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 82.0,
+        "text": "82"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "98",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 98.0,
+        "text": "98"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 98.0,
+        "text": "98"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 98.0,
+        "text": "98"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "47",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "linear",
+        "nominal": 47.0,
+        "text": "47"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 47.0,
+        "text": "47"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 47.0,
+        "text": "47"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "2,5х45°",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "chamfer",
+        "nominal": 2.5,
+        "angle": 45.0,
+        "text": "2,5х45°"
+      },
+      "value_b": {
+        "type": "chamfer",
+        "nominal": 2.5,
+        "angle": 45.0,
+        "text": "2.5x45"
+      },
+      "merged": {
+        "type": "chamfer",
+        "nominal": 2.5,
+        "angle": 45.0,
+        "text": "2.5"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "R1,6",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": {
+        "type": "radius",
+        "nominal": 1.6,
+        "text": "R1,6"
+      },
+      "value_b": {
+        "type": "radius",
+        "nominal": 1.6,
+        "text": "R1.6"
+      },
+      "merged": {
+        "type": "radius",
+        "nominal": 1.6,
+        "text": "R1.6"
+      },
+      "message": ""
+    },
+    {
+      "section": "dimensions",
+      "key": "Ø35h8(-0,039)",
+      "status": "PARTIAL",
+      "severity": "info",
+      "value_a": {
+        "type": "diameter",
+        "nominal": 35.0,
+        "fit": "h8",
+        "upper": 0.0,
+        "lower": -0.039,
+        "text": "Ø35h8(-0,039)"
+      },
+      "value_b": {
+        "type": "diameter",
+        "nominal": 35.0,
+        "fit": "h8",
+        "text": "Ø35h8"
+      },
+      "merged": {
+        "type": "diameter",
+        "nominal": 35.0,
+        "fit": "h8",
+        "upper": 0.0,
+        "lower": -0.039,
+        "text": "Ø35h8(+0 -0.039)"
+      },
+      "message": "Один источник дал меньше данных: upper, lower"
+    },
+    {
+      "section": "dimensions",
+      "key": "Ø45k6(+0,018 +0,002)",
+      "status": "CONFLICT",
+      "severity": "critical",
+      "value_a": {
+        "type": "diameter",
+        "nominal": 45.0,
+        "fit": "k6",
+        "upper": 0.018,
+        "lower": 0.002,
+        "text": "Ø45k6(+0,018 +0,002)"
+      },
+      "value_b": {
+        "type": "diameter",
+        "nominal": 45.0,
+        "fit": "k6",
+        "upper": 0.02,
+        "lower": 0.018,
+        "text": "Ø45k6(+0,018 +0,02)"
+      },
+      "merged": null,
+      "message": "Расхождение: upper: 0.018 ≠ 0.02; lower: 0.002 ≠ 0.018"
+    },
+    {
+      "section": "dimensions",
+      "key": "65,4",
+      "status": "CONFLICT",
+      "severity": "major",
+      "value_a": {
+        "type": "linear",
+        "nominal": 65.4,
+        "text": "65,4"
+      },
+      "value_b": {
+        "type": "linear",
+        "nominal": 65.1,
+        "text": "65,1"
+      },
+      "merged": null,
+      "message": "Расхождение: номинал 65.4 ≠ 65.1"
+    },
+    {
+      "section": "dimensions",
+      "key": "19,6+0,15",
+      "status": "ONLY_A",
+      "severity": "major",
+      "value_a": {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19,6+0,15"
+      },
+      "value_b": null,
+      "merged": {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19,6+0,15"
+      },
+      "message": "Размер пропущен парсером B"
+    },
+    {
+      "section": "dimensions",
+      "key": "36,5-0,2",
+      "status": "ONLY_B",
+      "severity": "major",
+      "value_a": null,
+      "value_b": {
+        "type": "linear",
+        "nominal": 36.5,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "36,5-0,2"
+      },
+      "merged": {
+        "type": "linear",
+        "nominal": 36.5,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "36,5-0,2"
+      },
+      "message": "Размер пропущен парсером A"
+    },
+    {
+      "section": "roughness",
+      "key": "Ra 0.8",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": 1,
+      "value_b": 1,
+      "merged": 1,
+      "message": ""
+    },
+    {
+      "section": "roughness",
+      "key": "Ra 1.25",
+      "status": "ONLY_A",
+      "severity": "minor",
+      "value_a": 1,
+      "value_b": 0,
+      "merged": 1,
+      "message": "Вхождений: A=1, B=0"
+    },
+    {
+      "section": "roughness",
+      "key": "Ra 1.6",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": 1,
+      "value_b": 1,
+      "merged": 1,
+      "message": ""
+    },
+    {
+      "section": "roughness",
+      "key": "Ra 3.2",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": 4,
+      "value_b": 4,
+      "merged": 4,
+      "message": ""
+    },
+    {
+      "section": "roughness",
+      "key": "Ra 6.3",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": 1,
+      "value_b": 1,
+      "merged": 1,
+      "message": ""
+    },
+    {
+      "section": "requirements",
+      "key": "3. Острые кромки притупить 0,2х45°.",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "3. Острые кромки притупить 0,2х45°.",
+      "value_b": "Острые кромки притупить 0,2x45°",
+      "merged": "3. Острые кромки притупить 0,2х45°.",
+      "message": ""
+    },
+    {
+      "section": "requirements",
+      "key": "1. 25...30 HRC.",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "1. 25...30 HRC.",
+      "value_b": "25…30 HRC",
+      "merged": "1. 25...30 HRC.",
+      "message": ""
+    },
+    {
+      "section": "requirements",
+      "key": "2. Азотировать h0,35мм; HV850 поверхность Ø35h8, 8 сфер Ø17,",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "2. Азотировать h0,35мм; HV850 поверхность Ø35h8, 8 сфер Ø17,5Н6; поверхности Ø19,6",
+      "value_b": "Азотировать h0,35 мм; HV850 поверхность Ø35h8, 8 сфер Ø17,5H6; поверхности Ø19,6",
+      "merged": "2. Азотировать h0,35мм; HV850 поверхность Ø35h8, 8 сфер Ø17,5Н6; поверхности Ø19,6",
+      "message": ""
+    },
+    {
+      "section": "requirements",
+      "key": "5. Отклонение центрового угла между осями двух любых смежных",
+      "status": "MATCH",
+      "severity": "info",
+      "value_a": "5. Отклонение центрового угла между осями двух любых смежных отверстий не более ±5'.",
+      "value_b": "Отклонение центрового угла между осями смежных отверстий не более ±5'",
+      "merged": "5. Отклонение центрового угла между осями двух любых смежных отверстий не более ±5'.",
+      "message": ""
+    },
+    {
+      "section": "requirements",
+      "key": "7. Маркировать номера отверстий. Шрифт 3-Пр3 ГОСТ 26.020-80",
+      "status": "ONLY_A",
+      "severity": "major",
+      "value_a": "7. Маркировать номера отверстий. Шрифт 3-Пр3 ГОСТ 26.020-80",
+      "value_b": null,
+      "merged": "7. Маркировать номера отверстий. Шрифт 3-Пр3 ГОСТ 26.020-80",
+      "message": "Требование пропущено парсером B"
+    },
+    {
+      "section": "requirements",
+      "key": "Выпуклость не допускается",
+      "status": "ONLY_B",
+      "severity": "major",
+      "value_a": null,
+      "value_b": "Выпуклость не допускается",
+      "merged": "Выпуклость не допускается",
+      "message": "Требование пропущено парсером A"
+    }
+  ],
+  "merged": {
+    "document": {
+      "designation": "Вал 2",
+      "name": "Вал",
+      "material": "Сталь 38Х2МЮА ГОСТ 4543-2016",
+      "mass_kg": 1.21,
+      "scale": "2:1",
+      "format": "A1",
+      "sheets": 1,
+      "litera": "А"
+    },
+    "dimensions": [
+      {
+        "type": "linear",
+        "nominal": 141.9,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "141.9(+0 -0.2)",
+        "status": "MATCH"
+      },
+      {
+        "type": "diameter",
+        "nominal": 40.0,
+        "fit": "k6",
+        "upper": 0.018,
+        "lower": 0.002,
+        "text": "Ø40k6(+0.018 +0.002)",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19.6(+0.15 +0)",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 18.0,
+        "upper": 0.0,
+        "lower": -0.03,
+        "text": "18(+0 -0.03)",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 12.75,
+        "upper": 0.03,
+        "lower": 0.0,
+        "text": "12.75(+0.03 +0)",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 21.2,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "21.2(+0 -0.2)",
+        "status": "MATCH"
+      },
+      {
+        "type": "thread",
+        "nominal": 39.0,
+        "fit": "6g",
+        "pitch": 1.5,
+        "text": "M39x1.5-6g",
+        "status": "MATCH"
+      },
+      {
+        "type": "thread",
+        "nominal": 8.0,
+        "fit": "6H",
+        "text": "M8-6H",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 82.0,
+        "text": "82",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 98.0,
+        "text": "98",
+        "status": "MATCH"
+      },
+      {
+        "type": "linear",
+        "nominal": 47.0,
+        "text": "47",
+        "status": "MATCH"
+      },
+      {
+        "type": "chamfer",
+        "nominal": 2.5,
+        "angle": 45.0,
+        "text": "2.5",
+        "status": "MATCH"
+      },
+      {
+        "type": "radius",
+        "nominal": 1.6,
+        "text": "R1.6",
+        "status": "MATCH"
+      },
+      {
+        "type": "diameter",
+        "nominal": 35.0,
+        "fit": "h8",
+        "upper": 0.0,
+        "lower": -0.039,
+        "text": "Ø35h8(+0 -0.039)",
+        "status": "PARTIAL"
+      },
+      {
+        "type": "linear",
+        "nominal": 19.6,
+        "upper": 0.15,
+        "lower": 0.0,
+        "text": "19,6+0,15",
+        "status": "ONLY_A"
+      },
+      {
+        "type": "linear",
+        "nominal": 36.5,
+        "upper": 0.0,
+        "lower": -0.2,
+        "text": "36,5-0,2",
+        "status": "ONLY_B"
+      }
+    ],
+    "roughness": [
+      {
+        "value": "Ra 0.8",
+        "count": 1,
+        "status": "MATCH"
+      },
+      {
+        "value": "Ra 1.25",
+        "count": 1,
+        "status": "ONLY_A"
+      },
+      {
+        "value": "Ra 1.6",
+        "count": 1,
+        "status": "MATCH"
+      },
+      {
+        "value": "Ra 3.2",
+        "count": 4,
+        "status": "MATCH"
+      },
+      {
+        "value": "Ra 6.3",
+        "count": 1,
+        "status": "MATCH"
+      }
+    ],
+    "requirements": [
+      {
+        "text": "3. Острые кромки притупить 0,2х45°.",
+        "status": "MATCH"
+      },
+      {
+        "text": "1. 25...30 HRC.",
+        "status": "MATCH"
+      },
+      {
+        "text": "2. Азотировать h0,35мм; HV850 поверхность Ø35h8, 8 сфер Ø17,5Н6; поверхности Ø19,6",
+        "status": "MATCH"
+      },
+      {
+        "text": "5. Отклонение центрового угла между осями двух любых смежных отверстий не более ±5'.",
+        "status": "MATCH"
+      },
+      {
+        "text": "7. Маркировать номера отверстий. Шрифт 3-Пр3 ГОСТ 26.020-80",
+        "status": "ONLY_A"
+      },
+      {
+        "text": "Выпуклость не допускается",
+        "status": "ONLY_B"
+      }
+    ],
+    "unresolved": [
+      {
+        "section": "dimensions",
+        "key": "Ø45k6(+0,018 +0,002)",
+        "status": "CONFLICT",
+        "severity": "critical",
+        "value_a": {
+          "type": "diameter",
+          "nominal": 45.0,
+          "fit": "k6",
+          "upper": 0.018,
+          "lower": 0.002,
+          "text": "Ø45k6(+0,018 +0,002)"
+        },
+        "value_b": {
+          "type": "diameter",
+          "nominal": 45.0,
+          "fit": "k6",
+          "upper": 0.02,
+          "lower": 0.018,
+          "text": "Ø45k6(+0,018 +0,02)"
+        },
+        "merged": null,
+        "message": "Расхождение: upper: 0.018 ≠ 0.02; lower: 0.002 ≠ 0.018"
+      },
+      {
+        "section": "dimensions",
+        "key": "65,4",
+        "status": "CONFLICT",
+        "severity": "major",
+        "value_a": {
+          "type": "linear",
+          "nominal": 65.4,
+          "text": "65,4"
+        },
+        "value_b": {
+          "type": "linear",
+          "nominal": 65.1,
+          "text": "65,1"
+        },
+        "merged": null,
+        "message": "Расхождение: номинал 65.4 ≠ 65.1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0",
+  "parser": "engineering_word_parser",
+  "source_file": "source_tz.docx",
+  "selected_detail": {
+    "name": "Вал 1",
+    "execution": "00"
+  },
+  "detected_details": [
+    "Вал 1",
+    "Вал 2",
+    "Корпус 1",
+    "Корпус 2"
+  ],
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "text": "Определить штучное (ТШТ) и подготовительно-заключительное время (ТПЗ) для каждой операции маршрута изготовления.",
+      "category": "time_norm",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 2
+      }
+    },
+    {
+      "id": "REQ-002",
+      "text": "Чертеж Вал 1 – для расчета использовать исполнение 00 рис 1. Шлицевой конец вала.",
+      "category": "drawing_reference",
+      "scope": "detail",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 4
+      },
+      "matched_detail": "Вал 1",
+      "execution": "00",
+      "drawing_number": "1"
+    },
+    {
+      "id": "REQ-003",
+      "text": "Тип производства мелкосерийное. Коэффициент загрузки оборудования 0,75.",
+      "category": "production_conditions",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 8
+      }
+    },
+    {
+      "id": "REQ-004",
+      "text": "Необходимо определить тип заготовки.",
+      "category": "blank_type",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 10
+      }
+    },
+    {
+      "id": "REQ-005",
+      "text": "Разработать предварительный маршрут изготовления деталей.",
+      "category": "route",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 11
+      }
+    },
+    {
+      "id": "REQ-006",
+      "text": "Определить оборудование, на котором будет изготавливаться деталь.",
+      "category": "equipment",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 12
+      }
+    },
+    {
+      "id": "REQ-007",
+      "text": "Рассчитать припуски на каждую обрабатываемую поверхность.",
+      "category": "allowance",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 13
+      }
+    },
+    {
+      "id": "REQ-008",
+      "text": "Выполнить подбор режущего инструмента.",
+      "category": "tooling",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 14
+      }
+    },
+    {
+      "id": "REQ-009",
+      "text": "Рассчитать режимы резания для каждого перехода.",
+      "category": "cutting_mode",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 15
+      }
+    },
+    {
+      "id": "REQ-010",
+      "text": "Разработать окончательный маршрут изготовления детали.",
+      "category": "route",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 16
+      }
+    },
+    {
+      "id": "REQ-011",
+      "text": "Рассчитать техническую норму времени.",
+      "category": "time_norm",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 17
+      }
+    }
+  ],
+  "detail_requirements": [
+    {
+      "id": "REQ-002",
+      "text": "Чертеж Вал 1 – для расчета использовать исполнение 00 рис 1. Шлицевой конец вала.",
+      "category": "drawing_reference",
+      "scope": "detail",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 4
+      },
+      "matched_detail": "Вал 1",
+      "execution": "00",
+      "drawing_number": "1"
+    }
+  ],
+  "common_requirements": [
+    {
+      "id": "REQ-001",
+      "text": "Определить штучное (ТШТ) и подготовительно-заключительное время (ТПЗ) для каждой операции маршрута изготовления.",
+      "category": "time_norm",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 2
+      }
+    },
+    {
+      "id": "REQ-003",
+      "text": "Тип производства мелкосерийное. Коэффициент загрузки оборудования 0,75.",
+      "category": "production_conditions",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 8
+      }
+    },
+    {
+      "id": "REQ-004",
+      "text": "Необходимо определить тип заготовки.",
+      "category": "blank_type",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 10
+      }
+    },
+    {
+      "id": "REQ-005",
+      "text": "Разработать предварительный маршрут изготовления деталей.",
+      "category": "route",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 11
+      }
+    },
+    {
+      "id": "REQ-006",
+      "text": "Определить оборудование, на котором будет изготавливаться деталь.",
+      "category": "equipment",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 12
+      }
+    },
+    {
+      "id": "REQ-007",
+      "text": "Рассчитать припуски на каждую обрабатываемую поверхность.",
+      "category": "allowance",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 13
+      }
+    },
+    {
+      "id": "REQ-008",
+      "text": "Выполнить подбор режущего инструмента.",
+      "category": "tooling",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 14
+      }
+    },
+    {
+      "id": "REQ-009",
+      "text": "Рассчитать режимы резания для каждого перехода.",
+      "category": "cutting_mode",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 15
+      }
+    },
+    {
+      "id": "REQ-010",
+      "text": "Разработать окончательный маршрут изготовления детали.",
+      "category": "route",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 16
+      }
+    },
+    {
+      "id": "REQ-011",
+      "text": "Рассчитать техническую норму времени.",
+      "category": "time_norm",
+      "scope": "common",
+      "source": {
+        "type": "paragraph",
+        "paragraph": 17
+      }
+    }
+  ],
+  "summary": {
+    "total_requirements": 11,
+    "detail_requirements": 1,
+    "common_requirements": 10
+  },
+  "warnings": []
+}

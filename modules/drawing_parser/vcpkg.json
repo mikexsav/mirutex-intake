@@ -1,0 +1,6 @@
+{
+  "name": "drawing-parser-cpp",
+  "version-string": "1.0.0",
+  "builtin-baseline": "db20020a4860fff83f4345c0f67f24eba553b7d7",
+  "dependencies": ["poppler"]
+}

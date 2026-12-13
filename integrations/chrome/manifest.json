@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Mirutex · Сверка в GigaCowork",
+  "version": "1.0.0",
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [
+    {"matches":["http://127.0.0.1/*"], "js":["local.js"]},
+    {"matches":["https://universities.cowork.ru/workspaces/b0e065d1-8181-4f61-ad36-064b1759a91c/*", "https://universities.cowork.ru/workspaces/b0e065d1-8181-4f61-ad36-064b1759a91c*"], "js":["cowork.js"]}
+  ]
+}
